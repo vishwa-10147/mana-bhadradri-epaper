@@ -1,0 +1,30 @@
+{
+  "name": "epaper",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test scripts/*.test.mjs",
+    "test:e2e": "node tests/admin.e2e.cjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "next": "16.5.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-image-crop": "11.1.2",
+    "react-zoom-pan-pinch": "4.4.0",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "^4.3.3",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "supabase": "^3.5.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "latest"
+  }
+}
