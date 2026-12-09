@@ -11,6 +11,7 @@ Next.js 16 + Supabase (database, login, private file storage). UI is in Telugu.
 1. **Supabase**: create a free project at https://supabase.com.
    - Authentication → Sign In / Providers: turn **off** "Allow new users to sign up".
    - SQL editor: paste and run `supabase/schema.sql` (tables, security rules, the private `epaper` bucket, editions).
+     On Vercel with the Supabase integration connected, the build does this for you the first time (`scripts/setup-db.mjs`).
    - Authentication → Users → Add user (your admin email + password), then in the SQL editor:
      ```sql
      insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
