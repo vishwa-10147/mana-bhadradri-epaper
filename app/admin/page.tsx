@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { BUCKET } from "@/lib/storage";
-import { deleteIssue, logout, setPublished } from "./actions";
+import { deleteIssue, setPublished } from "./actions";
+import AdminNav from "./nav";
 import ConfirmButton from "./confirm-button";
 
 export default async function IssuesPage() {
@@ -21,12 +22,10 @@ export default async function IssuesPage() {
 
   return (
     <main className="mx-auto max-w-5xl p-6">
+      <AdminNav on="epaper" />
       <header className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Issues</h1>
-        <div className="flex gap-3">
-          <Link href="/admin/upload" className="rounded bg-black px-3 py-2 text-white">Upload PDF</Link>
-          <form action={logout}><button className="rounded border px-3 py-2">Sign out</button></form>
-        </div>
+        <h1 className="text-2xl font-semibold">E-paper issues</h1>
+        <Link href="/admin/upload" className="rounded bg-black px-3 py-2 text-white">Upload PDF</Link>
       </header>
 
       {issues.length === 0 ? (

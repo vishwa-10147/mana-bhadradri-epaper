@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <main className="empty">
       <h1>పేజీ కనబడలేదు</h1>
-      <p><Link href="/">నేటి పత్రికకు వెళ్ళండి</Link></p>
+      <p><Link href="/">హోమ్ పేజీకి వెళ్ళండి</Link></p>
     </main>
   );
 }

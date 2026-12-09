@@ -1,6 +1,11 @@
-# మన భద్రాద్రి e-paper
+# మన భద్రాద్రి news site and e-paper
 
-The e-paper site for మన భద్రాద్రి (Mana Bhadradri): readers open today's paper (Indian time), pick an edition and a date,
+A Telugu news portal for మన భద్రాద్రి (Mana Bhadradri): home page with top stories, latest news, videos and a block per section;
+section pages (`/category/<slug>`), `/latest`, `/videos` and article pages (`/news/<id>`) where YouTube videos play.
+Admins post articles at `/admin/news`: headline, section, story, a photo (shrunk in the browser) and/or a YouTube link,
+plus "top story" and "breaking news" (yellow ticker) switches.
+
+The e-paper lives at `/epaper`: readers open today's paper (Indian time), pick an edition and a date,
 flip pages with thumbnails, zoom, download the PDF, and clip an article to share on WhatsApp, Facebook or X.
 Admins log in at `/admin` to upload a day's PDF, publish or unpublish it, replace it or delete it.
 
@@ -10,8 +15,9 @@ Next.js 16 + Supabase (database, login, private file storage). UI is in Telugu.
 
 1. **Supabase**: create a free project at https://supabase.com.
    - Authentication → Sign In / Providers: turn **off** "Allow new users to sign up".
-   - SQL editor: paste and run `supabase/schema.sql` (tables, security rules, the private `epaper` bucket, editions).
-     On Vercel with the Supabase integration connected, the build does this for you the first time (`scripts/setup-db.mjs`).
+   - SQL editor: paste and run `supabase/schema.sql` (tables, security rules, the private `epaper` bucket, editions),
+     then `supabase/news.sql` (articles and the public `news` photo bucket).
+     On Vercel with the Supabase integration connected, the build does this for you: each file runs once, the first time its table is missing (`scripts/setup-db.mjs`).
    - Authentication → Users → Add user (your admin email + password), then in the SQL editor:
      ```sql
      insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
@@ -24,16 +30,15 @@ Next.js 16 + Supabase (database, login, private file storage). UI is in Telugu.
 
 | What | Where |
 |------|-------|
-| Paper name, tagline, top menu, breaking-news lines | `site.config.ts` |
+| Paper name, tagline, news sections (menu), fallback ticker lines | `site.config.ts` |
 | Logo | `public/logo.webp` (tab icon: `app/icon.png`) |
 | Editions | `editions` table in Supabase (Table editor) |
 | Colours | top of `app/globals.css` |
 
-The menu items other than Home point nowhere yet (`href: "#"`). Put your news site's links there.
 
 ## How it works
 
-- `/` opens today's paper for the first edition, or the latest one if today's isn't published yet.
+- `/epaper` opens today's paper for the first edition, or the latest one if today's isn't published yet.
 - `/<edition>/<date>/<page>`: the reader. Page images are private files served through signed links that expire after an hour.
 - `/api/pdf/<edition>/<date>`: PDF download, a 5-minute signed link, published issues only.
 - A clip is its own link, `/clip/<edition>/<date>/<page>/<x,y,w,h>`: the image is cut from the page on request,
@@ -43,7 +48,7 @@ The menu items other than Home point nowhere yet (`href: "#"`). Put your news si
 
 ## Tests
 
-- `npm test`: small unit tests (clip box checks, Indian-time date).
-- `tests/admin.e2e.cjs` and `tests/reader.e2e.cjs`: full browser tests against a local Supabase
-  (`npx supabase start`, apply `supabase/schema.sql`, create `admin@example.com` (admin) and `reader@example.com`, password `testpass123`).
+- `npm test`: small unit tests (clip box checks, Indian-time date, YouTube link reading).
+- `tests/admin.e2e.cjs`, `tests/reader.e2e.cjs` and `tests/news.e2e.cjs`: full browser tests against a local Supabase
+  (`npx supabase start`, apply `supabase/schema.sql` and `supabase/news.sql`, create `admin@example.com` (admin) and `reader@example.com`, password `testpass123`).
   See the comments at the top of each file.

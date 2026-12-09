@@ -32,8 +32,8 @@ async function upload(page, edition, date, pdf, publish) {
 
   const d = await browser.newPage({ viewport: { width: 1366, height: 860 }, deviceScaleFactor: shots ? 2 : 1 });
   d.on("pageerror", (e) => errs.push(e.message));
-  await d.goto(B + "/"); await d.waitForURL(/\/main\/\d{4}-\d{2}-\d{2}\/1$/); await d.waitForLoadState("networkidle");
-  assert.equal(await d.locator(".page img").evaluate((i) => i.naturalWidth), 2000); console.log("ok: home opens latest paper, signed image loads");
+  await d.goto(B + "/epaper"); await d.waitForURL(/\/main\/\d{4}-\d{2}-\d{2}\/1$/); await d.waitForLoadState("networkidle");
+  assert.equal(await d.locator(".page img").evaluate((i) => i.naturalWidth), 2000); console.log("ok: /epaper opens latest paper, signed image loads");
   await shot(d, "1-desktop-today");
   await d.keyboard.press("ArrowRight"); await d.waitForURL(/\/2$/); console.log("ok: arrow key turns page");
 
