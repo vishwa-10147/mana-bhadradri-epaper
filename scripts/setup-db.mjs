@@ -15,9 +15,14 @@ u.searchParams.delete("sslmode"); // else pg forces full cert checks, overriding
 const client = new pg.Client({ connectionString: u.toString(), ssl: { rejectUnauthorized: false } });
 try {
   await client.connect();
-  // Each file runs once, in order, the first time its table is missing.
-  for (const [table, file] of [["admins", "schema.sql"], ["articles", "news.sql"]]) {
-    const { rows } = await client.query("select to_regclass($1) is not null as ready", [`public.${table}`]);
+  // Each file runs once, in order, the first time the thing it creates is missing.
+  const steps = [
+    ["schema.sql", "select to_regclass('public.admins') is not null"],
+    ["news.sql", "select to_regclass('public.articles') is not null"],
+    ["news-v2.sql", "select exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'articles' and column_name = 'slot')"],
+  ];
+  for (const [file, check] of steps) {
+    const { rows } = await client.query(`${check} as ready`);
     if (rows[0].ready) {
       console.log(`setup-db: ${file} already applied`);
       continue;

@@ -2,8 +2,10 @@
 
 A Telugu news portal for మన భద్రాద్రి (Mana Bhadradri): home page with top stories, latest news, videos and a block per section;
 section pages (`/category/<slug>`), `/latest`, `/videos` and article pages (`/news/<id>`) where YouTube videos play.
-Admins post articles at `/admin/news`: headline, section, story, a photo (shrunk in the browser) and/or a YouTube link,
-plus "top story" and "breaking news" (yellow ticker) switches.
+Admins post articles at `/admin/news`. The form starts with a picture of the home page: tap where the story goes
+(main headline, top stories, or only its section) and whether it scrolls in the breaking-news ticker. Then: headline, section,
+reporter, place, the story with a small formatting toolbar (bold, heading, quote, list, video inside the story),
+a photo with caption (shrunk in the browser), a YouTube link, and "publish now / schedule for later / save as draft", with a preview.
 
 The e-paper lives at `/epaper`: readers open today's paper (Indian time), pick an edition and a date,
 flip pages with thumbnails, zoom, download the PDF, and clip an article to share on WhatsApp, Facebook or X.
@@ -16,7 +18,7 @@ Next.js 16 + Supabase (database, login, private file storage). UI is in Telugu.
 1. **Supabase**: create a free project at https://supabase.com.
    - Authentication → Sign In / Providers: turn **off** "Allow new users to sign up".
    - SQL editor: paste and run `supabase/schema.sql` (tables, security rules, the private `epaper` bucket, editions),
-     then `supabase/news.sql` (articles and the public `news` photo bucket).
+     then `supabase/news.sql` (articles and the public `news` photo bucket) and `supabase/news-v2.sql` (home page places, byline, scheduling).
      On Vercel with the Supabase integration connected, the build does this for you: each file runs once, the first time its table is missing (`scripts/setup-db.mjs`).
    - Authentication → Users → Add user (your admin email + password), then in the SQL editor:
      ```sql
@@ -50,5 +52,5 @@ Next.js 16 + Supabase (database, login, private file storage). UI is in Telugu.
 
 - `npm test`: small unit tests (clip box checks, Indian-time date, YouTube link reading).
 - `tests/admin.e2e.cjs`, `tests/reader.e2e.cjs` and `tests/news.e2e.cjs`: full browser tests against a local Supabase
-  (`npx supabase start`, apply `supabase/schema.sql` and `supabase/news.sql`, create `admin@example.com` (admin) and `reader@example.com`, password `testpass123`).
+  (`npx supabase start`, apply `supabase/schema.sql`, `news.sql` and `news-v2.sql`, create `admin@example.com` (admin) and `reader@example.com`, password `testpass123`).
   See the comments at the top of each file.

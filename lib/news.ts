@@ -2,7 +2,7 @@ import { anon } from "@/lib/supabase/anon";
 import { site } from "@/site.config";
 
 export const NEWS_BUCKET = "news";
-const FIELDS = "id, title, summary, category, image_path, youtube_id, created_at";
+const FIELDS = "id, title, summary, category, image_path, youtube_id, publish_at";
 
 export type Card = {
   id: number;
@@ -11,9 +11,9 @@ export type Card = {
   category: string;
   image_path: string | null;
   youtube_id: string | null;
-  created_at: string;
+  publish_at: string;
 };
-export type Article = Card & { body: string | null };
+export type Article = Card & { body: string | null; reporter: string | null; place: string | null; image_caption: string | null };
 
 /** Picture for a card: the uploaded photo, else the video's YouTube thumbnail, else none. */
 export function cardImage(a: Pick<Card, "image_path" | "youtube_id">): string | null {
@@ -30,7 +30,7 @@ const base = () => anon().from("articles").select(FIELDS);
 type Query = ReturnType<typeof base>;
 
 async function list(limit: number, filter: (q: Query) => Query = (q) => q) {
-  const { data, error } = await filter(base()).order("created_at", { ascending: false }).limit(limit);
+  const { data, error } = await filter(base()).order("publish_at", { ascending: false }).limit(limit);
   if (error) throw error;
   return data as Card[];
 }
@@ -38,12 +38,12 @@ async function list(limit: number, filter: (q: Query) => Query = (q) => q) {
 export const latest = (limit = 20) => list(limit);
 export const inCategory = (slug: string, limit = 20) => list(limit, (q) => q.eq("category", slug));
 export const videos = (limit = 20) => list(limit, (q) => q.not("youtube_id", "is", null));
-export const featured = (limit = 5) => list(limit, (q) => q.eq("featured", true));
+export const inSlot = (slot: "lead" | "top", limit: number) => list(limit, (q) => q.eq("slot", slot));
 export const breaking = () => list(10, (q) => q.eq("breaking", true));
 
 export async function getArticle(id: string): Promise<Article | null> {
   if (!/^\d{1,9}$/.test(id)) return null;
-  const { data, error } = await anon().from("articles").select(`${FIELDS}, body`).eq("id", Number(id)).maybeSingle();
+  const { data, error } = await anon().from("articles").select(`${FIELDS}, body, reporter, place, image_caption`).eq("id", Number(id)).maybeSingle();
   if (error) throw error;
   return data;
 }

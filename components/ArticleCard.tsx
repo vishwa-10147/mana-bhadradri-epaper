@@ -15,7 +15,7 @@ export default function ArticleCard({ a, big = false, row = false }: { a: Card; 
         {!row && <span className="cat">{categoryLabel(a.category)}</span>}
         <h3>{a.title}</h3>
         {big && a.summary && <p>{a.summary}</p>}
-        <time dateTime={a.created_at}>{when(a.created_at)}</time>
+        <time dateTime={a.publish_at}>{when(a.publish_at)}</time>
       </div>
     </Link>
   );
