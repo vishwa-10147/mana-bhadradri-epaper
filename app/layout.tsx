@@ -8,7 +8,7 @@ const telugu = Noto_Sans_Telugu({ subsets: ["telugu", "latin"], weight: ["400", 
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: `${site.name} ఈ-పేపర్`, template: `%s | ${site.name}` },
+  title: { default: `${site.name} | ${site.tagline}`, template: `%s | ${site.name}` },
   description: site.tagline,
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

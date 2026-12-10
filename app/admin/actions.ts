@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { removeFolder } from "@/lib/storage";
+import { NEWS_BUCKET } from "@/lib/news";
 
 // Returns the error and the typed email, so the form can keep it after React resets it.
 export async function login(_: unknown, form: FormData) {
@@ -39,4 +40,19 @@ export async function deleteIssue(id: number) {
   if (error) throw error;
   await removeFolder(supabase, data.folder);
   revalidatePath("/admin");
+}
+
+export async function setArticlePublished(id: number, published: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("articles").update({ published }).eq("id", id);
+  if (error) throw error;
+  revalidatePath("/admin/news");
+}
+
+export async function deleteArticle(id: number) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("articles").delete().eq("id", id).select("image_path").single();
+  if (error) throw error;
+  if (data.image_path) await supabase.storage.from(NEWS_BUCKET).remove([data.image_path]);
+  revalidatePath("/admin/news");
 }

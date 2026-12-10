@@ -6,6 +6,7 @@ import { getEditions, getIssue, listDates } from "@/lib/issues";
 import { todayIn } from "@/lib/clip";
 import Reader from "@/components/Reader";
 import Header from "@/components/Header";
+import Masthead from "@/components/Masthead";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ export default async function ReaderPage({ params }: { params: Params }) {
   const current = editions.find((e) => e.slug === edition);
   if (!current) notFound();
   const [dates, issue] = await Promise.all([listDates(edition), getIssue(edition, date)]);
-  const header = <Header editions={editions} edition={edition} date={date} dates={dates} today={todayIn(site.timeZone)} />;
+  const header = <><Masthead active="/epaper" /><Header editions={editions} edition={edition} date={date} dates={dates} today={todayIn(site.timeZone)} /></>;
 
   if (!issue) {
     return (

@@ -1,4 +1,4 @@
-// Runs on each Vercel build: creates the tables from supabase/schema.sql the first time,
+// Runs on each Vercel build: creates the tables from supabase/*.sql the first time,
 // using the database URL the Vercel Supabase integration adds. Never fails the build.
 import { readFileSync } from "node:fs";
 import pg from "pg";
@@ -15,18 +15,21 @@ u.searchParams.delete("sslmode"); // else pg forces full cert checks, overriding
 const client = new pg.Client({ connectionString: u.toString(), ssl: { rejectUnauthorized: false } });
 try {
   await client.connect();
-  const { rows } = await client.query("select to_regclass('public.admins') is not null as ready");
-  if (rows[0].ready) {
-    console.log("setup-db: tables already exist");
-  } else {
+  // Each file runs once, in order, the first time its table is missing.
+  for (const [table, file] of [["admins", "schema.sql"], ["articles", "news.sql"]]) {
+    const { rows } = await client.query("select to_regclass($1) is not null as ready", [`public.${table}`]);
+    if (rows[0].ready) {
+      console.log(`setup-db: ${file} already applied`);
+      continue;
+    }
     await client.query("begin");
-    await client.query(readFileSync(new URL("../supabase/schema.sql", import.meta.url), "utf8"));
+    await client.query(readFileSync(new URL(`../supabase/${file}`, import.meta.url), "utf8"));
     await client.query("commit");
-    console.log("setup-db: created tables");
+    console.log(`setup-db: applied ${file}`);
   }
 } catch (e) {
   await client.query("rollback").catch(() => {});
-  console.error("setup-db: failed, run supabase/schema.sql in the SQL editor instead:", e.message);
+  console.error("setup-db: failed, run the supabase/*.sql files in the SQL editor instead:", e.message);
 } finally {
   await client.end().catch(() => {});
 }
