@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { site } from "@/site.config";
-import { featured, inCategory, latest, videos, when } from "@/lib/news";
+import { inCategory, inSlot, latest, videos, when } from "@/lib/news";
 import Masthead from "@/components/Masthead";
 import Footer from "@/components/Footer";
 import ArticleCard from "@/components/ArticleCard";
@@ -9,14 +9,15 @@ export const dynamic = "force-dynamic";
 
 // Home: top stories, latest list, videos, then a block per category.
 export default async function Home() {
-  const [top, recent, vids, ...cats] = await Promise.all([
-    featured(5),
+  const [leads, tops, recent, vids, ...cats] = await Promise.all([
+    inSlot("lead", 1),
+    inSlot("top", 4),
     latest(15),
     videos(4),
     ...site.categories.map((c) => inCategory(c.slug, 5)),
   ]);
-  // Top stories: the ones marked "top story", topped up with the newest so the block is always full.
-  const lead = [...top, ...recent.filter((a) => !top.some((t) => t.id === a.id))].slice(0, 5);
+  // The admin picks each story's place (main headline / top stories); empty places fill with the newest stories.
+  const lead = [...new Map([...leads, ...tops, ...recent].map((a) => [a.id, a])).values()].slice(0, 5);
 
   return (
     <div className="site">
@@ -40,7 +41,7 @@ export default async function Home() {
                   {recent.slice(0, 10).map((a) => (
                     <li key={a.id}>
                       <Link href={`/news/${a.id}`}>{a.title}</Link>
-                      <time dateTime={a.created_at}>{when(a.created_at)}</time>
+                      <time dateTime={a.publish_at}>{when(a.publish_at)}</time>
                     </li>
                   ))}
                 </ol>

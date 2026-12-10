@@ -7,6 +7,7 @@ import Masthead from "@/components/Masthead";
 import Footer from "@/components/Footer";
 import ArticleCard from "@/components/ArticleCard";
 import ShareButtons from "@/components/ShareButtons";
+import StoryBody from "@/components/StoryBody";
 
 export const dynamic = "force-dynamic";
 type Params = Promise<{ id: string }>;
@@ -38,7 +39,11 @@ export default async function ArticlePage({ params }: { params: Params }) {
           <Link href={`/category/${a.category}`} className="cat">{categoryLabel(a.category)}</Link>
           <h1>{a.title}</h1>
           {a.summary && <p className="dek">{a.summary}</p>}
-          <time dateTime={a.created_at}>{when(a.created_at)}</time>
+          <p className="byline">
+            {a.reporter && <span>✍ {a.reporter}</span>}
+            {a.place && <span>📍 {a.place}</span>}
+            <time dateTime={a.publish_at}>{when(a.publish_at)}</time>
+          </p>
           {a.youtube_id ? (
             <div className="yt">
               <iframe
@@ -49,9 +54,9 @@ export default async function ArticlePage({ params }: { params: Params }) {
                 allowFullScreen
               />
             </div>
-          ) : img && <img className="hero" src={img} alt="" />}
-          {a.body?.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}
-          {a.youtube_id && img && a.image_path && <img className="hero" src={img} alt="" />}
+          ) : img && <figure><img className="hero" src={img} alt={a.image_caption ?? ""} />{a.image_caption && <figcaption>{a.image_caption}</figcaption>}</figure>}
+          {a.body && <StoryBody body={a.body} />}
+          {a.youtube_id && img && a.image_path && <figure><img className="hero" src={img} alt={a.image_caption ?? ""} />{a.image_caption && <figcaption>{a.image_caption}</figcaption>}</figure>}
           <ShareButtons url={url} text={a.title} />
         </article>
         {related.length > 0 && (
